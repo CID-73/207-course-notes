@@ -27,19 +27,85 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Book and DVD differ only in their loan period, so that is a value
+' (getLoanPeriodDays) rather than extra state. Reference-only items cannot be
+' borrowed at all, so only Book and DVD realize the Borrowable interface.
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + checkOut(member : Member) : void
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  - onLoan : boolean
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + checkOut(member : Member) : void
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  - onLoan : boolean
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + checkOut(member : Member) : void
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem {
+}
 
-' TODO: add the arrows between all of your types.
+' Member and Librarian both log in, so they share a User supertype.
+abstract class User {
+  - name : String
+  + getName() : String
+  + {abstract} logIn(password : String) : boolean
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + getMemberNumber() : String
+  + logIn(password : String) : boolean
+  + getLateFee() : double
+  + setLateFee(fee : double) : void
+  + placeHold(item : Borrowable) : Hold
+}
+
+class Librarian {
+  - employeeId : String
+  + logIn(password : String) : boolean
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - datePlaced : LocalDate
+  + getMember() : Member
+  + getItem() : Borrowable
+}
+
+class Catalogue {
+  + addItem(item : Item) : void
+  + findByCatalogueNumber(number : String) : Item
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+User <|-- Member
+User <|-- Librarian
+
+Catalogue "1" o-- "*" Item
+Hold "*" --> "1" Member
+Hold "*" --> "1" Borrowable
+Member "1" --> "*" Hold : places
 
 @enduml
